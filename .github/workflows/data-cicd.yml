@@ -37,7 +37,7 @@ jobs:
 
       - name: Download dataset from S3
         run: |
-          aws s3 sync s3://cloudproject-r1001954/dataset data
+          aws s3 sync s3://cloudproject-r1001954/data data
 
       - name: Retrain segmentation model
         run: |

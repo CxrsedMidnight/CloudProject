@@ -5,7 +5,7 @@ on:
   push:
     paths:
       - "data/**"
-      - "model/scripts/**"
+      - "model/**"
 
 jobs:
   retrain-and-evaluate:
@@ -26,7 +26,7 @@ jobs:
 
       - name: Retrain segmentation model
         run: |
-          python model/scripts/retrain.py \
+          python model/retrain.py \
             --data data/dataset.yaml \
             --model yolov8n-seg.pt \
             --epochs 5 \
@@ -34,7 +34,7 @@ jobs:
 
       - name: Evaluate retrained model
         run: |
-          python model/scripts/evaluate.py \
+          python model/evaluate.py \
             --model model/artifacts/best.pt \
             --data data/dataset.yaml \
             --min-map50 0.05

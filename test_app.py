@@ -10,5 +10,3 @@ def test_flask_client_responds():
     response = client.get("/")
     assert response.status_code == 200
     assert b"Achtergrond verwijderen" in response.data
-
-#Test

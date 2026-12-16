@@ -59,8 +59,8 @@ jobs:
           mkdir -p sagemaker_pkg/code
           cp model/artifacts/best.pt sagemaker_pkg/best.pt
           cp code/inference.py sagemaker_pkg/code/inference.py
-          if [ -f code/requirements_inference.txt ]; then
-            cp code/requirements_inference.txt sagemaker_pkg/code/requirements.txt
+          if [ -f code/requirements_code.txt ]; then
+            cp code/requirements_code.txt sagemaker_pkg/code/requirements.txt
           fi
           tar -czvf model.tar.gz -C sagemaker_pkg .
 

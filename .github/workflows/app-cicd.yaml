@@ -10,6 +10,10 @@ on:
       - "requirements*.txt"
       - "**.txt"
       - ".github/workflows/app-cicd.yml"
+    
+concurrency:
+  group: lightsail-${{ github.workflow }}-container-service-1
+  cancel-in-progress: false
 
 jobs:
   test-build-deploy:

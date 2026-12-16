@@ -1,8 +1,11 @@
 from ultralytics import YOLO
 import numpy as np
 import cv2
+import os
 
-model = YOLO("yolov8n-seg.pt")
+
+MODEL_PATH = os.getenv("MODEL_PATH", "yolov8n-seg.pt")
+model = YOLO(MODEL_PATH)
 
 def verwijder_achtergrond(afbeelding_bytes):
     afbeelding = cv2.imdecode(np.frombuffer(afbeelding_bytes, np.uint8), cv2.IMREAD_COLOR)

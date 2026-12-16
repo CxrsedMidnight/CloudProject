@@ -28,7 +28,7 @@ jobs:
         run: |
           python model/retrain.py \
             --data data/dataset.yaml \
-            --model yolov8n-seg.pt \
+            --base-model yolov8n-seg.pt \
             --epochs 5 \
             --output model/artifacts/best.pt
 

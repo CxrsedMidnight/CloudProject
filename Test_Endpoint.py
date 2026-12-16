@@ -24,5 +24,3 @@ response = runtime.invoke_endpoint(
 body_text = response["Body"].read().decode("utf-8")
 print("Statuscode:", response["ResponseMetadata"]["HTTPStatusCode"])
 print("Antwoord:", body_text)
-
-#TEST

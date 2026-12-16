@@ -7,6 +7,10 @@ on:
       - "data/**"
       - "model/**"
 
+concurrency:
+  group: data-retrain-${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   retrain-and-evaluate:
     runs-on: ubuntu-latest
@@ -24,6 +28,17 @@ jobs:
           python -m pip install --upgrade pip
           pip install ultralytics opencv-python-headless
 
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Download dataset from S3
+        run: |
+          aws s3 sync s3://cloudproject-r1001954/dataset data
+
       - name: Retrain segmentation model
         run: |
           python model/retrain.py \
@@ -38,6 +53,10 @@ jobs:
             --model model/artifacts/best.pt \
             --data data/dataset.yaml \
             --min-map50 0.05
+
+      - name: Upload best model to S3
+        run: |
+          aws s3 cp model/artifacts/best.pt s3://cloudproject-r1001954/models/best.pt
 
       - name: Upload best model artifact
         uses: actions/upload-artifact@v4

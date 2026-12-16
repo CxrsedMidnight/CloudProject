@@ -53,20 +53,20 @@ jobs:
             --model model/artifacts/best.pt \
             --data data/dataset.yaml \
             --min-map50 0.05
-        
+
       - name: Package model for SageMaker
         run: |
           mkdir -p sagemaker_pkg/code
           cp model/artifacts/best.pt sagemaker_pkg/best.pt
           cp code/inference.py sagemaker_pkg/code/inference.py
-          if [ -f model/sagemaker/requirements.txt ]; then
+          if [ -f code/requirements_inference.txt ]; then
             cp code/requirements_inference.txt sagemaker_pkg/code/requirements.txt
           fi
           tar -czvf model.tar.gz -C sagemaker_pkg .
 
-  - name: Upload model.tar.gz to S3
-    run: |
-      aws s3 cp model.tar.gz s3://cloudproject-r1001954/models/model.tar.gz
+      - name: Upload model.tar.gz to S3
+        run: |
+          aws s3 cp model.tar.gz s3://cloudproject-r1001954/models/model.tar.gz
 
       - name: Upload best model to S3
         run: |

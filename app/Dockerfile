@@ -2,7 +2,7 @@ FROM python:3.11-slim
 
 WORKDIR "/Cloud Project"
 
-COPY requirements_app.txt .
+COPY ./app/requirements_app.txt .
 
 RUN pip install -r requirements_app.txt
 

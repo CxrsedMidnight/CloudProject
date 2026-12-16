@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y \
     libxrender1 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements_model.txt .
+COPY ./model/requirements_model.txt .
 
 RUN pip install -r requirements_model.txt
 

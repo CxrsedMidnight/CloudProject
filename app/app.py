@@ -6,7 +6,10 @@ from botocore.config import Config
 from flask import Flask, request
 from PIL import Image, ImageDraw
 
-print(boto3.client("sts", region_name="eu-central-1").get_caller_identity()) #Debug
+try:
+    print(boto3.client("sts", region_name="eu-central-1").get_caller_identity())  # Debug
+except Exception as e:
+    print(f"STS check mislukt: {e}")
 
 app = Flask(__name__)
 

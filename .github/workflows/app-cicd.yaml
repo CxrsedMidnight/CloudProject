@@ -1,15 +1,16 @@
 name: App CI/CD (Tests, Docker Hub & Lightsail)
 
 on:
+  workflow_dispatch:
   push:
     branches: ["main"]
     paths:
       - "**.py"
-      - "Dockerfile"
+      - "**/Dockerfile"
       - "compose.yaml"
       - "requirements*.txt"
       - "**.txt"
-      - ".github/workflows/app-cicd.yml"
+      - ".github/workflows/app-cicd.yaml"
     
 concurrency:
   group: lightsail-${{ github.workflow }}-container-service-1
@@ -59,9 +60,37 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
 
+      - name: Controleer AWS-identiteit
+        run: aws sts get-caller-identity
+
       - name: Deploy new image to AWS Lightsail
+        env:
+          IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/cloudproject-app:${{ github.sha }}
+          APP_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          APP_SECRET: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: |
+          CONTAINERS=$(jq -n \
+            --arg image "$IMAGE" \
+            --arg id "$APP_KEY_ID" \
+            --arg secret "$APP_SECRET" \
+            '{"cloudproject-app": {
+                image: $image,
+                environment: {
+                  AWS_ACCESS_KEY_ID: $id,
+                  AWS_SECRET_ACCESS_KEY: $secret,
+                  AWS_DEFAULT_REGION: "eu-central-1"
+                },
+                ports: {"8000": "HTTP"}
+            }}')
+
           aws lightsail create-container-service-deployment \
             --service-name container-service-1 \
-            --containers '{"cloudproject-app": {"image": "${{ secrets.DOCKERHUB_USERNAME }}/cloudproject-app:${{ github.sha }}", "ports": {"8000": "HTTP"}}}' \
-            --public-endpoint '{"containerName": "cloudproject-app", "containerPort": 8000, "healthCheck": {"path": "/"}}'
+            --containers "$CONTAINERS" \
+            --public-endpoint '{"containerName":"cloudproject-app","containerPort":8000,"healthCheck":{"path":"/"}}'
+
+      - name: Controleer service-status
+        run: |
+          sleep 30
+          aws lightsail get-container-services \
+            --service-name container-service-1 \
+            --query 'containerServices[0].state'

@@ -6,6 +6,8 @@ from botocore.config import Config
 from flask import Flask, request
 from PIL import Image, ImageDraw
 
+print(boto3.client("sts", region_name="eu-central-1").get_caller_identity()) #Debug
+
 app = Flask(__name__)
 
 sagemaker_runtime = boto3.client(
